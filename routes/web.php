@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\DayBillController;
 
 Route::get('/', function () {
     if (auth()->check()) {
@@ -91,6 +92,7 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
     Route::post('/purchases', [PurchaseController::class, 'store'])->name('purchases.store');
     Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])->name('purchases.show');
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/day-bill', [DayBillController::class, 'show'])->name('day-bill.show');
 });
 
 require __DIR__ . '/auth.php';

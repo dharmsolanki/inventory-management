@@ -22,6 +22,7 @@
                     <input class="input" id="to" type="date" name="to" value="{{ $to }}">
                 </div>
                 <button type="submit" class="btn">Show report</button>
+                <a href="{{ route('day-bill.show') }}" target="_blank" class="btn btn-light">Aaj ka din ka bill</a>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                     @foreach ($presets as $label => [$pf, $pt])
                         <a class="btn btn-light btn-sm"
