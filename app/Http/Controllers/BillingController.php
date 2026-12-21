@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use App\Models\Store;
 
 class BillingController extends Controller
 {
@@ -22,7 +23,7 @@ class BillingController extends Controller
             ->orderBy('name')
             ->limit(500)
             ->get()
-            ->map(fn ($c) => [
+            ->map(fn($c) => [
                 'id'    => $c->id,
                 'name'  => $c->name,
                 'phone' => $c->phone,
@@ -75,7 +76,7 @@ class BillingController extends Controller
 
         $invoice = DB::transaction(function () use ($user, $data) {
             // is user ke bills ek ek karke chalenge (invoice number safe rahe)
-            User::whereKey($user->id)->lockForUpdate()->first();
+            Store::whereKey($user->currentStoreId())->lockForUpdate()->first();
 
             $profile = $user->businessProfile()->first();
             if (! $profile) {
@@ -101,7 +102,7 @@ class BillingController extends Controller
                 }
             }
 
-            $products = Product::where('user_id', $user->id)
+            $products = Product::where('store_id', $user->currentStoreId())
                 ->where('is_active', true)
                 ->whereIn('id', array_keys($wanted))
                 ->orderBy('id')
@@ -219,7 +220,7 @@ class BillingController extends Controller
 
                 $rem   = $billDisc - array_sum($shares);
                 $order = array_keys($frac);
-                usort($order, fn ($a, $b) => [$frac[$b], $a] <=> [$frac[$a], $b]);
+                usort($order, fn($a, $b) => [$frac[$b], $a] <=> [$frac[$a], $b]);
 
                 for ($k = 0; $k < $rem; $k++) {
                     $shares[$order[$k]]++;
@@ -264,13 +265,15 @@ class BillingController extends Controller
             $total    = ((int) round($rawTotal / 100)) * 100;
             $roundOff = $total - $rawTotal;
 
-            $money = fn (int $paise) => number_format($paise / 100, 2, '.', '');
+            $money = fn(int $paise) => number_format($paise / 100, 2, '.', '');
 
-            $seq       = ((int) Invoice::where('user_id', $user->id)->max('invoice_seq')) + 1;
+            $seq       = ((int) Invoice::where('store_id', $user->currentStoreId())->max('invoice_seq')) + 1;
             $invoiceNo = $profile->invoice_prefix . str_pad((string) $seq, 6, '0', STR_PAD_LEFT);
 
             $invoice = Invoice::create([
-                'user_id'              => $user->id,
+                'user_id'              => $user->accountId(),
+                'store_id'             => $user->currentStoreId(),
+                'created_by'           => $user->id,
                 'customer_id'          => $customer?->id,
                 'invoice_seq'          => $seq,
                 'invoice_no'           => $invoiceNo,
@@ -365,13 +368,13 @@ class BillingController extends Controller
         $items = (clone $base)
             ->where(function ($w) use ($q) {
                 $w->where('name', 'like', "%{$q}%")
-                  ->orWhere('sku', 'like', "%{$q}%")
-                  ->orWhere('barcode', 'like', "%{$q}%");
+                    ->orWhere('sku', 'like', "%{$q}%")
+                    ->orWhere('barcode', 'like', "%{$q}%");
             })
             ->orderBy('name')
             ->limit(8)
             ->get()
-            ->map(fn ($p) => $this->payload($request, $p))
+            ->map(fn($p) => $this->payload($request, $p))
             ->values();
 
         return response()->json(['exact' => false, 'items' => $items]);

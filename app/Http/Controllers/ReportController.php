@@ -34,11 +34,11 @@ class ReportController extends Controller
 
         $f      = $from->toDateString();
         $t      = $to->toDateString();
-        $userId = $request->user()->id;
+        $storeId = $request->user()->currentStoreId();
 
         // ---- din ke hisaab se ----
         $salesByDay = DB::table('invoices')
-            ->where('user_id', $userId)
+            ->where('store_id', $storeId)
             ->where('status', 'active')
             ->whereBetween('invoice_date', [$f, $t])
             ->groupBy('invoice_date')
@@ -47,7 +47,7 @@ class ReportController extends Controller
             ->keyBy('d');
 
         $buyByDay = DB::table('purchases')
-            ->where('user_id', $userId)
+            ->where('store_id', $storeId)
             ->whereBetween('purchase_date', [$f, $t])
             ->groupBy('purchase_date')
             ->selectRaw('purchase_date as d, COUNT(*) as n, SUM(total) as amount')
@@ -81,7 +81,7 @@ class ReportController extends Controller
         // ---- product ke hisaab se ----
         $sold = DB::table('invoice_items as ii')
             ->join('invoices as i', 'i.id', '=', 'ii.invoice_id')
-            ->where('i.user_id', $userId)
+            ->where('i.store_id', $storeId)
             ->where('i.status', 'active')
             ->whereBetween('i.invoice_date', [$f, $t])
             ->groupBy('ii.product_id')
@@ -90,7 +90,7 @@ class ReportController extends Controller
 
         $bought = DB::table('purchase_items as pi')
             ->join('purchases as p', 'p.id', '=', 'pi.purchase_id')
-            ->where('p.user_id', $userId)
+            ->where('p.store_id', $storeId)
             ->whereBetween('p.purchase_date', [$f, $t])
             ->groupBy('pi.product_id')
             ->selectRaw('pi.product_id, MAX(pi.name) as name, MAX(pi.unit) as unit, SUM(pi.qty) as qty, SUM(pi.amount) as amount')
@@ -133,7 +133,7 @@ class ReportController extends Controller
         // abhi ka naam + variant label dikhane ke liye
         $ids = collect($rows)->pluck('id')->filter()->all();
         $current = Product::withTrashed()
-            ->where('user_id', $userId)
+            ->where('store_id', $storeId)
             ->whereIn('id', $ids)
             ->get()
             ->keyBy('id');

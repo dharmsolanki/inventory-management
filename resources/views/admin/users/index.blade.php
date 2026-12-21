@@ -57,8 +57,8 @@
                         <td>
                             <div>{{ $u->name }}</div>
                             <div style="color:var(--c-muted);font-size:12px;font-weight:400;">{{ $u->email }}</div>
-                            @if ($u->businessProfile?->name)
-                                <div style="color:var(--c-muted);font-size:12px;font-weight:400;">{{ $u->businessProfile->name }}</div>
+                            @if ($u->stores->count())
+                                <div style="color:var(--c-muted);font-size:12px;font-weight:400;">{{ $u->stores->pluck('name')->implode(', ') }}</div>
                             @endif
                         </td>
                         <td>

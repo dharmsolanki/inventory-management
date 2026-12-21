@@ -17,31 +17,34 @@ class UserController extends Controller
 
         $users = User::query()
             ->where('is_admin', false)
-            ->with('businessProfile')
-            ->withCount('products')
-            ->withCount(['invoices as bills_count' => fn ($query) => $query->where('status', 'active')])
-            ->withSum(['invoices as sales_total' => fn ($query) => $query->where('status', 'active')], 'total')
-            ->withMax('invoices as last_bill_at', 'created_at')
+            ->whereNull('owner_id')
+            ->with('stores.businessProfile')
+            ->withCount('ownedProducts as products_count')
+            ->withCount(['ownedInvoices as bills_count' => fn($query) => $query->where('status', 'active')])
+            ->withSum(['ownedInvoices as sales_total' => fn($query) => $query->where('status', 'active')], 'total')
+            ->withMax('ownedInvoices as last_bill_at', 'created_at')
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
                     $w->where('name', 'like', "%{$q}%")
-                      ->orWhere('email', 'like', "%{$q}%")
-                      ->orWhereHas('businessProfile', function ($b) use ($q) {
-                          $b->where('name', 'like', "%{$q}%")
-                            ->orWhere('phone', 'like', "%{$q}%");
-                      });
+                        ->orWhere('email', 'like', "%{$q}%")
+                        ->orWhereHas('stores', function ($s) use ($q) {
+                            $s->where('name', 'like', "%{$q}%")
+                                ->orWhereHas('businessProfile', fn($b) => $b->where('phone', 'like', "%{$q}%"));
+                        });
                 });
             })
-            ->when($status === 'active', fn ($query) => $query->where('is_active', true))
-            ->when($status === 'pending', fn ($query) => $query->where('is_active', false))
+            ->when($status === 'active', fn($query) => $query->where('is_active', true))
+            ->when($status === 'pending', fn($query) => $query->where('is_active', false))
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
 
+        $owners = fn() => User::where('is_admin', false)->whereNull('owner_id');
+
         $stats = [
-            'total'   => User::where('is_admin', false)->count(),
-            'active'  => User::where('is_admin', false)->where('is_active', true)->count(),
-            'pending' => User::where('is_admin', false)->where('is_active', false)->count(),
+            'total'   => $owners()->count(),
+            'active'  => $owners()->where('is_active', true)->count(),
+            'pending' => $owners()->where('is_active', false)->count(),
         ];
 
         return view('admin.users.index', compact('users', 'q', 'status', 'stats'));
@@ -51,15 +54,15 @@ class UserController extends Controller
     {
         $this->guardTarget($user);
 
-        $user->load('businessProfile')
+        $user->load('stores.businessProfile')
             ->loadCount([
-                'products',
-                'customers',
-                'purchases',
-                'invoices as bills_count' => fn ($query) => $query->where('status', 'active'),
+                'ownedProducts as products_count',
+                'ownedCustomers as customers_count',
+                'ownedPurchases as purchases_count',
+                'ownedInvoices as bills_count' => fn($query) => $query->where('status', 'active'),
             ])
-            ->loadSum(['invoices as sales_total' => fn ($query) => $query->where('status', 'active')], 'total')
-            ->loadMax('invoices as last_bill_at', 'created_at');
+            ->loadSum(['ownedInvoices as sales_total' => fn($query) => $query->where('status', 'active')], 'total')
+            ->loadMax('ownedInvoices as last_bill_at', 'created_at');
 
         return view('admin.users.show', compact('user'));
     }
@@ -101,9 +104,41 @@ class UserController extends Controller
         return redirect()->route('admin.users.show', $user)->with('status', 'Note save ho gaya.');
     }
 
-    // admin accounts is panel se nahi chhede jaate (khud ko lock out hone se bachane ke liye)
+    public function enableStores(Request $request, User $user): RedirectResponse
+    {
+        $this->guardTarget($user);
+
+        $data = $request->validate([
+            'months' => ['required', 'in:1,3,6,12'],
+        ], [
+            'months.required' => 'Kitne mahine jodne hain, chuno.',
+            'months.in'       => 'List me se mahine chuno.',
+        ]);
+
+        // abhi chalu hai to bachi date ke upar jodo, warna aaj se
+        $base = ($user->stores_until && $user->stores_until->gte(now()->startOfDay()))
+            ? $user->stores_until->copy()
+            : now()->startOfDay();
+
+        $user->stores_until = $base->addMonthsNoOverflow((int) $data['months']);
+        $user->save();
+
+        return redirect()->route('admin.users.show', $user)->with('status', 'Multi-store chalu ho gaya.');
+    }
+
+    public function disableStores(User $user): RedirectResponse
+    {
+        $this->guardTarget($user);
+
+        $user->stores_until = null;
+        $user->save();
+
+        return redirect()->route('admin.users.show', $user)->with('status', 'Multi-store band ho gaya.');
+    }
+
+    // admin aur staff accounts is panel se nahi chhede jaate
     private function guardTarget(User $user): void
     {
-        abort_if($user->is_admin, 404);
+        abort_if($user->is_admin || $user->owner_id, 404);
     }
 }

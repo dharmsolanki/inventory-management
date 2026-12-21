@@ -5,10 +5,17 @@
         @csrf
 
         <div class="field">
-            <label class="label" for="name">Name</label>
+            <label class="label" for="name">Aapka naam</label>
             <input class="input" id="name" type="text" name="name"
                    value="{{ old('name') }}" required autofocus autocomplete="name">
             @error('name') <div class="error">{{ $message }}</div> @enderror
+        </div>
+
+        <div class="field">
+            <label class="label" for="store_name">Dukaan / business ka naam</label>
+            <input class="input" id="store_name" type="text" name="store_name" maxlength="150"
+                   value="{{ old('store_name') }}" required placeholder="e.g. Sharma Garments">
+            @error('store_name') <div class="error">{{ $message }}</div> @enderror
         </div>
 
         <div class="field">
@@ -30,7 +37,7 @@
             <input class="input" id="password_confirmation" type="password"
                    name="password_confirmation" required autocomplete="new-password">
         </div>
-        
+
         <div style="margin-bottom:12px;color:var(--c-muted);font-size:12px;">
             Registration ke baad humari team aapka account activate karegi.
         </div>

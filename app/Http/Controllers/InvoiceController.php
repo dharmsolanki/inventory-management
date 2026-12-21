@@ -31,7 +31,7 @@ class InvoiceController extends Controller
 
     public function show(Request $request, Invoice $invoice): View
     {
-        abort_unless($invoice->user_id === $request->user()->id, 404);
+        abort_unless($request->user()->owns($invoice), 404);
 
         $invoice->load('items');
 
@@ -44,7 +44,7 @@ class InvoiceController extends Controller
 
     public function cancel(Request $request, Invoice $invoice)
     {
-        abort_unless($invoice->user_id === $request->user()->id, 404);
+        abort_unless($request->user()->owns($invoice), 404);
 
         $data = $request->validate([
             'reason' => ['nullable', 'string', 'max:255'],
@@ -64,7 +64,7 @@ class InvoiceController extends Controller
             $ids = $inv->items->pluck('product_id')->filter()->unique()->sort()->values();
 
             $products = Product::withTrashed()
-                ->where('user_id', $request->user()->id)
+                ->where('store_id', $request->user()->currentStoreId())
                 ->whereIn('id', $ids)
                 ->orderBy('id')
                 ->lockForUpdate()

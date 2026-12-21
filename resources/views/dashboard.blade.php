@@ -1,5 +1,9 @@
 <x-app-layout>
-    <x-slot name="header">Dashboard</x-slot>
+    <x-slot name="header">Dashboard
+        @if (Auth::user()->currentStoreName())
+            · {{ Auth::user()->currentStoreName() }}
+        @endif
+    </x-slot>
 
     <div class="stats">
         <div class="card card-body">
@@ -13,11 +17,13 @@
         <div class="card card-body">
             <div class="stat-label">Today's Sales</div>
             <div class="stat-value">₹{{ number_format($todaySales, 2) }}</div>
-            <div style="color:var(--c-muted);font-size:12px;">{{ $todayBills }} {{ $todayBills === 1 ? 'bill' : 'bills' }}</div>
+            <div style="color:var(--c-muted);font-size:12px;">{{ $todayBills }}
+                {{ $todayBills === 1 ? 'bill' : 'bills' }}</div>
         </div>
         <div class="card card-body">
             <div class="stat-label">Low Stock</div>
-            <div class="stat-value" style="{{ $lowStockCount > 0 ? 'color:var(--c-warn);' : '' }}">{{ $lowStockCount }}</div>
+            <div class="stat-value" style="{{ $lowStockCount > 0 ? 'color:var(--c-warn);' : '' }}">{{ $lowStockCount }}
+            </div>
         </div>
     </div>
 
@@ -35,24 +41,26 @@
                         </tr>
                     </thead>
                     <tbody>
-                    @forelse ($lowStock as $p)
-                        <tr>
-                            <td>{{ $p->name }}</td>
-                            <td class="num">
-                                {{ (float) $p->stock_qty }} {{ $p->unit }}
-                                <span class="badge {{ $p->stock_qty <= 0 ? 'badge-danger' : 'badge-warn' }}">
-                                    {{ $p->stock_qty <= 0 ? 'Out' : 'Low' }}
-                                </span>
-                            </td>
-                            <td style="text-align:right;">
-                                <a href="{{ route('products.stock.create', $p) }}" class="btn btn-light btn-sm">+ Stock</a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="3" style="text-align:center;color:var(--c-muted);padding:22px;">Sab items ka stock theek hai.</td>
-                        </tr>
-                    @endforelse
+                        @forelse ($lowStock as $p)
+                            <tr>
+                                <td>{{ $p->name }}</td>
+                                <td class="num">
+                                    {{ (float) $p->stock_qty }} {{ $p->unit }}
+                                    <span class="badge {{ $p->stock_qty <= 0 ? 'badge-danger' : 'badge-warn' }}">
+                                        {{ $p->stock_qty <= 0 ? 'Out' : 'Low' }}
+                                    </span>
+                                </td>
+                                <td style="text-align:right;">
+                                    <a href="{{ route('products.stock.create', $p) }}" class="btn btn-light btn-sm">+
+                                        Stock</a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="3" style="text-align:center;color:var(--c-muted);padding:22px;">Sab
+                                    items ka stock theek hai.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -79,23 +87,27 @@
                         </tr>
                     </thead>
                     <tbody>
-                    @forelse ($recent as $inv)
-                        <tr>
-                            <td style="font-family:monospace;">
-                                {{ $inv->invoice_no }}
-                                @if ($inv->status === 'cancelled') <span class="badge badge-danger">Cancelled</span> @endif
-                            </td>
-                            <td>{{ $inv->customer_name ?? 'Walk-in' }}</td>
-                            <td class="num">₹{{ number_format($inv->total, 2) }}</td>
-                            <td style="text-align:right;">
-                                <a href="{{ route('invoices.show', $inv) }}" target="_blank" class="btn btn-light btn-sm">View</a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="4" style="text-align:center;color:var(--c-muted);padding:22px;">Abhi koi bill nahi bana.</td>
-                        </tr>
-                    @endforelse
+                        @forelse ($recent as $inv)
+                            <tr>
+                                <td style="font-family:monospace;">
+                                    {{ $inv->invoice_no }}
+                                    @if ($inv->status === 'cancelled')
+                                        <span class="badge badge-danger">Cancelled</span>
+                                    @endif
+                                </td>
+                                <td>{{ $inv->customer_name ?? 'Walk-in' }}</td>
+                                <td class="num">₹{{ number_format($inv->total, 2) }}</td>
+                                <td style="text-align:right;">
+                                    <a href="{{ route('invoices.show', $inv) }}" target="_blank"
+                                        class="btn btn-light btn-sm">View</a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" style="text-align:center;color:var(--c-muted);padding:22px;">Abhi koi
+                                    bill nahi bana.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

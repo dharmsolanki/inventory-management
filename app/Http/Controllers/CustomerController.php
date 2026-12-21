@@ -74,7 +74,7 @@ class CustomerController extends Controller
 
     private function ownerOrFail(Request $request, Customer $customer): void
     {
-        abort_unless($customer->user_id === $request->user()->id, 404);
+        abort_unless($request->user()->owns($customer), 404);
     }
 
     private function gstRegistered(Request $request): bool

@@ -9,13 +9,17 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use App\Support\IndianStates;
 use Illuminate\Validation\Rule;
+use App\Models\Store;
 
 class BusinessProfileController extends Controller
 {
     public function edit(Request $request): View
     {
         $profile = $request->user()->businessProfile
-            ?? new BusinessProfile(['invoice_prefix' => 'INV']);
+            ?? new BusinessProfile([
+                'name'           => \App\Models\Store::whereKey($request->user()->currentStoreId())->value('name'),
+                'invoice_prefix' => 'INV',
+            ]);
 
         return view('business-profile.edit', compact('profile'));
     }
@@ -72,6 +76,8 @@ class BusinessProfileController extends Controller
         unset($data['logo'], $data['remove_logo']);
 
         $request->user()->businessProfile()->updateOrCreate([], $data);
+
+        Store::whereKey($request->user()->currentStoreId())->update(['name' => $data['name']]);
 
         return redirect()
             ->route('business-profile.edit')

@@ -293,7 +293,7 @@ html { -webkit-text-size-adjust: 100%; }
 .lp-card { border: 1px solid var(--c-border); border-radius: 12px; padding: 20px; background: #fff; }
 .lp-card h3 { margin: 10px 0 6px; font-size: 17px; }
 .lp-card p { margin: 0; color: var(--c-muted); }
-.lp-ico { font-size: 26px; line-height: 1; }
+
 
 .lp-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; counter-reset: step; }
 .lp-step { background: #fff; border: 1px solid var(--c-border); border-radius: 12px; padding: 20px; }
@@ -317,4 +317,25 @@ html { -webkit-text-size-adjust: 100%; }
     .lp-section h2 { font-size: 22px; }
     .lp-links .lp-link { display: none; }
     .lp-btn-lg { width: 100%; }
+}
+
+/* ---- Landing page icons ---- */
+.lp-ico {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: #eef2ff; color: var(--c-primary);
+    display: flex; align-items: center; justify-content: center;
+}
+.lp-ico svg {
+    width: 22px; height: 22px; fill: none; stroke: currentColor;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* ---- Store switcher ---- */
+.store-switch { min-width: 150px; max-width: 220px; padding: 5px 8px; font-weight: 600; }
+.store-badge {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    background: #eef2ff; color: var(--c-primary); font-weight: 600; font-size: 13px;
+}
+@media (max-width: 640px) {
+    .store-switch { min-width: 0; max-width: 130px; min-height: 36px; font-size: 14px; }
 }

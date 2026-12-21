@@ -35,6 +35,23 @@
                     class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">Reports</a>
                 <a href="{{ route('barcodes.index') }}"
                     class="nav-link {{ request()->routeIs('barcodes.*') ? 'active' : '' }}">Generate Barcode</a>
+                @if (!Auth::user()->isStaff())
+                    <a href="{{ route('stores.index') }}"
+                        class="nav-link {{ request()->routeIs('stores.*') ? 'active' : '' }}">Stores
+                        @if (!Auth::user()->hasStoreFeature())
+                            <span class="badge badge-warn" style="margin-left:6px;">Premium</span>
+                        @endif
+                    </a>
+                @endif
+
+                @if (!Auth::user()->isStaff())
+                    <a href="{{ route('staff.index') }}"
+                        class="nav-link {{ request()->routeIs('staff.*') ? 'active' : '' }}">Staff
+                        @if (!Auth::user()->hasStoreFeature())
+                            <span class="badge badge-warn" style="margin-left:6px;">Premium</span>
+                        @endif
+                    </a>
+                @endif
                 <a href="{{ route('business-profile.edit') }}"
                     class="nav-link {{ request()->routeIs('business-profile.*') ? 'active' : '' }}">Business
                     Profile</a>
@@ -49,6 +66,36 @@
                     <div class="topbar-title">{{ $header ?? '' }}</div>
                 </div>
                 <div style="display:flex;align-items:center;gap:12px;">
+                    @php
+                        $authUser = Auth::user();
+                        $curStore = $authUser->currentStoreId();
+                        $storeList =
+                            $authUser->isStaff() || !$authUser->hasStoreFeature()
+                                ? collect()
+                                : $authUser
+                                    ->stores()
+                                    ->orderBy('id')
+                                    ->get(['id', 'name']);
+                        $curName =
+                            $storeList->firstWhere('id', $curStore)?->name ??
+                            \App\Models\Store::whereKey($curStore)->value('name');
+                    @endphp
+
+                    @if ($storeList->count() > 1)
+                        <form method="POST" action="{{ route('stores.switch') }}" style="margin:0;">
+                            @csrf
+                            <select name="store_id" class="select store-switch" onchange="this.form.submit()"
+                                aria-label="Store badlo">
+                                @foreach ($storeList as $s)
+                                    <option value="{{ $s->id }}"
+                                        {{ (int) $s->id === (int) $curStore ? 'selected' : '' }}>{{ $s->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </form>
+                    @elseif ($authUser->isStaff() && $curName)
+                        <span class="store-badge">{{ $curName }}</span>
+                    @endif
                     <a class="user-name" href="{{ route('profile.edit') }}"
                         style="color:var(--c-muted);text-decoration:none;">{{ Auth::user()->name }}</a>
                     <form method="POST" action="{{ route('logout') }}" style="margin:0;">

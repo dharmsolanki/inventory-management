@@ -14,6 +14,8 @@ use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReportController;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\StoreController;
+use App\Http\Controllers\StaffController;
 
 Route::get('/', function () {
     if (auth()->check()) {
@@ -44,6 +46,8 @@ Route::middleware(['auth', 'verified', 'active', 'admin'])
         Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
         Route::post('/users/{user}/activate', [AdminUserController::class, 'activate'])->name('users.activate');
         Route::post('/users/{user}/deactivate', [AdminUserController::class, 'deactivate'])->name('users.deactivate');
+        Route::post('/users/{user}/stores/enable', [AdminUserController::class, 'enableStores'])->name('users.stores.enable');
+        Route::post('/users/{user}/stores/disable', [AdminUserController::class, 'disableStores'])->name('users.stores.disable');
     });
 
 Route::middleware('auth')->group(function () {
@@ -60,6 +64,14 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
     Route::post('/products/{product}/stock/adjust', [StockController::class, 'adjust'])->name('products.stock.adjust');
 
     Route::resource('customers', CustomerController::class)->except(['show']);
+
+    Route::get('/stores', [StoreController::class, 'index'])->name('stores.index');
+    Route::post('/stores', [StoreController::class, 'store'])->name('stores.store');
+    Route::post('/stores/switch', [StoreController::class, 'switchStore'])->name('stores.switch');
+
+    Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
+    Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
+    Route::post('/staff/{staff}/toggle', [StaffController::class, 'toggle'])->name('staff.toggle');
 
     Route::get('/business-profile', [BusinessProfileController::class, 'edit'])->name('business-profile.edit');
     Route::put('/business-profile', [BusinessProfileController::class, 'update'])->name('business-profile.update');

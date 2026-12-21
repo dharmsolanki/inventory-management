@@ -4,9 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Concerns\BelongsToStore;
 
 class Purchase extends Model
 {
+    use BelongsToStore;
     protected $fillable = [
         'user_id',
         'purchase_seq',
@@ -16,6 +18,8 @@ class Purchase extends Model
         'bill_no',
         'notes',
         'total',
+        'store_id',
+        'created_by',
     ];
 
     protected $casts = [

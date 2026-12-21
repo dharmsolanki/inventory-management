@@ -53,51 +53,109 @@
         <p class="lp-sub">Roz ke kaam jo seedhe aur tez ho jate hain.</p>
 
         <div class="lp-grid">
+
             <div class="lp-card">
-                <div class="lp-ico">🧾</div>
+                <div class="lp-ico">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                        <path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                        <path d="M8 7v10"/><path d="M12 7v10"/><path d="M16 7v10"/>
+                    </svg>
+                </div>
                 <h3>Barcode se billing</h3>
                 <p>Scanner ya phone ke camera se barcode scan karo, product bill me jud jata hai. Bill save hote hi stock kam.</p>
             </div>
+
             <div class="lp-card">
-                <div class="lp-ico">📱</div>
+                <div class="lp-ico">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+                    </svg>
+                </div>
                 <h3>Phone par bhi chalta hai</h3>
                 <p>Mobile ke liye bana layout. Camera se scan karke counter ke bahar se bhi bill banao.</p>
             </div>
+
             <div class="lp-card">
-                <div class="lp-ico">🏷️</div>
+                <div class="lp-ico">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+                        <line x1="7" y1="7" x2="7.01" y2="7"/>
+                    </svg>
+                </div>
                 <h3>Apne barcode label</h3>
                 <p>Har product ka barcode apne aap banta hai. Naam aur price ke saath label print karo.</p>
             </div>
+
             <div class="lp-card">
-                <div class="lp-ico">🧮</div>
+                <div class="lp-ico">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect width="16" height="20" x="4" y="2" rx="2"/>
+                        <line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/>
+                        <path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/>
+                        <path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+                    </svg>
+                </div>
                 <h3>GST, jab chahiye tab</h3>
                 <p>GST registered ho to CGST, SGST ya IGST ke saath tax invoice. Nahi ho to seedha bill.</p>
             </div>
+
             <div class="lp-card">
-                <div class="lp-ico">💸</div>
+                <div class="lp-ico">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <line x1="19" y1="5" x2="5" y2="19"/>
+                        <circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>
+                    </svg>
+                </div>
                 <h3>Discount, dono tarah</h3>
                 <p>Item par ya poore bill par, percentage ya rupaye me. GST ka hisaab apne aap sahi baant diya jata hai.</p>
             </div>
+
             <div class="lp-card">
-                <div class="lp-ico">💎</div>
+                <div class="lp-ico">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                        <polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+                    </svg>
+                </div>
                 <h3>Design, size, color wise stock</h3>
                 <p>Har design ka alag barcode, alag photo, alag stock. Pata rahe kaun sa design bika.</p>
             </div>
+
             <div class="lp-card">
-                <div class="lp-ico">📦</div>
+                <div class="lp-ico">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/>
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                    </svg>
+                </div>
                 <h3>Purchase aur stock</h3>
                 <p>Naya maal aaya to qty aur rate ke saath entry. Kharaabi ya ginti galat ho to stock theek karo, reason ke saath.</p>
             </div>
+
             <div class="lp-card">
-                <div class="lp-ico">📊</div>
+                <div class="lp-ico">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+                    </svg>
+                </div>
                 <h3>Reports</h3>
                 <p>Din ke hisaab se sale aur purchase, aur har product ka kitna bika, kitna kharida.</p>
             </div>
+
             <div class="lp-card">
-                <div class="lp-ico">🖨️</div>
+                <div class="lp-ico">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <polyline points="6 9 6 2 18 2 18 9"/>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                        <rect x="6" y="14" width="12" height="8"/>
+                    </svg>
+                </div>
                 <h3>A4 aur thermal print</h3>
                 <p>Bill ko A4 par ya 80 mm ki thermal receipt me print karo.</p>
             </div>
+
         </div>
     </div>
 </section>
@@ -151,7 +209,7 @@
 </section>
 
 <footer class="lp-foot">
-    <div class="lp-wrap">&copy; {{ date('Y') }} Dravyam Digital</div>
+    <div class="lp-wrap">&copy; {{ date('Y') }} {{ config('app.name') }}</div>
 </footer>
 
 </body>

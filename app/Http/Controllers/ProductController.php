@@ -151,7 +151,7 @@ class ProductController extends Controller
 
     private function ownerOrFail(Request $request, Product $product): void
     {
-        abort_unless($product->user_id === $request->user()->id, 404);
+        abort_unless($request->user()->owns($product), 404);
     }
 
     private function gstRegistered(Request $request): bool
@@ -194,7 +194,7 @@ class ProductController extends Controller
             'image'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'remove_image'    => ['nullable', 'boolean'],
             'sku'             => ['nullable', 'string', 'max:50',
-                                  Rule::unique('products', 'sku')->where('user_id', $userId)->ignore($product?->id)],
+                                  Rule::unique('products', 'sku')->where('store_id', $request->user()->currentStoreId())->ignore($product?->id)],
             'unit'            => ['required', Rule::in(Product::UNITS)],
             'price'           => ['required', 'numeric', 'min:0', 'max:9999999'],
             'low_stock_alert' => ['nullable', 'numeric', 'min:0', 'max:9999999'],

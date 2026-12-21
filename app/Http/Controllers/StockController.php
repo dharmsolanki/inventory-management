@@ -139,6 +139,6 @@ class StockController extends Controller
 
     private function ownerOrFail(Request $request, Product $product): void
     {
-        abort_unless($product->user_id === $request->user()->id, 404);
+        abort_unless($request->user()->owns($product), 404);
     }
 }

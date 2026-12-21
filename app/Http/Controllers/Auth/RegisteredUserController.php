@@ -31,16 +31,23 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'name'       => ['required', 'string', 'max:255'],
+            'store_name' => ['required', 'string', 'max:150'],
+            'email'      => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+            'password'   => ['required', 'confirmed', Rules\Password::defaults()],
+        ], [
+            'name.required'       => 'Aapka naam zaroori hai.',
+            'store_name.required' => 'Dukaan ya business ka naam zaroori hai.',
+            'store_name.max'      => 'Naam 150 characters se chhota rakho.',
         ]);
 
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
+            'name'     => $request->name,
+            'email'    => $request->email,
             'password' => Hash::make($request->password),
         ]);
+
+        \App\Models\Store::create(['user_id' => $user->id, 'name' => $request->store_name]);
 
         event(new Registered($user));
 

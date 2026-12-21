@@ -32,4 +32,13 @@ class BusinessProfile extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    protected static function booted(): void
+    {
+        static::creating(function (BusinessProfile $profile) {
+            if (! $profile->user_id && $profile->store_id) {
+                $profile->user_id = Store::whereKey($profile->store_id)->value('user_id');
+            }
+        });
+    }
 }

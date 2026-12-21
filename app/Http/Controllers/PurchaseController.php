@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use App\Models\Store;
 
 class PurchaseController extends Controller
 {
@@ -22,8 +23,8 @@ class PurchaseController extends Controller
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
                     $w->where('supplier_name', 'like', "%{$q}%")
-                      ->orWhere('bill_no', 'like', "%{$q}%")
-                      ->orWhere('purchase_no', 'like', "%{$q}%");
+                        ->orWhere('bill_no', 'like', "%{$q}%")
+                        ->orWhere('purchase_no', 'like', "%{$q}%");
                 });
             })
             ->orderByDesc('id')
@@ -46,7 +47,7 @@ class PurchaseController extends Controller
 
     public function show(Request $request, Purchase $purchase): View
     {
-        abort_unless($purchase->user_id === $request->user()->id, 404);
+        abort_unless($request->user()->owns($purchase), 404);
 
         $purchase->load('items');
 
@@ -86,16 +87,16 @@ class PurchaseController extends Controller
 
         $purchase = DB::transaction(function () use ($user, $data) {
             // is user ke purchases ek ek karke chalenge (number safe rahe)
-            User::whereKey($user->id)->lockForUpdate()->first();
+            Store::whereKey($user->currentStoreId())->lockForUpdate()->first();
 
             $ids = collect($data['items'])
                 ->pluck('product_id')
-                ->map(fn ($i) => (int) $i)
+                ->map(fn($i) => (int) $i)
                 ->unique()
                 ->sort()
                 ->values();
 
-            $products = Product::where('user_id', $user->id)
+            $products = Product::where('store_id', $user->currentStoreId())
                 ->whereIn('id', $ids)
                 ->orderBy('id')
                 ->lockForUpdate()
@@ -126,13 +127,15 @@ class PurchaseController extends Controller
                 ];
             }
 
-            $money = fn (int $paise) => number_format($paise / 100, 2, '.', '');
+            $money = fn(int $paise) => number_format($paise / 100, 2, '.', '');
 
-            $seq = ((int) Purchase::where('user_id', $user->id)->max('purchase_seq')) + 1;
+            $seq = ((int) Purchase::where('store_id', $user->currentStoreId())->max('purchase_seq')) + 1;
             $no  = 'PUR' . str_pad((string) $seq, 6, '0', STR_PAD_LEFT);
 
             $purchase = Purchase::create([
-                'user_id'       => $user->id,
+                'user_id'       => $user->accountId(),
+                'store_id'      => $user->currentStoreId(),
+                'created_by'    => $user->id,
                 'purchase_seq'  => $seq,
                 'purchase_no'   => $no,
                 'purchase_date' => $data['purchase_date'],

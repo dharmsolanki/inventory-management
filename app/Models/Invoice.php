@@ -5,9 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Concerns\BelongsToStore;
 
 class Invoice extends Model
 {
+    use BelongsToStore;
     public const PAYMENT_METHODS = ['cash', 'upi', 'card'];
 
     protected $fillable = [
@@ -38,6 +40,8 @@ class Invoice extends Model
         'status',
         'cancelled_at',
         'cancel_reason',
+        'store_id',
+        'created_by',
     ];
 
     protected $casts = [
