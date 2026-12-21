@@ -29,7 +29,7 @@
                 <div class="field" style="margin-bottom:0;">
                     <label class="label" for="size">Label size</label>
                     <select class="select" id="size" name="size" style="min-width:240px;">
-                        <option value="thermal">Thermal 50 x 25 mm (label printer)</option>
+                        {{-- <option value="thermal">Thermal 50 x 25 mm (label printer)</option> --}}
                         <option value="a4">A4 sheet, 3 columns</option>
                     </select>
                 </div>
