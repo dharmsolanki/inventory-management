@@ -15,6 +15,7 @@ class BusinessProfileController extends Controller
 {
     public function edit(Request $request): View
     {
+        abort_if($request->user()->isStaff(), 403);
         $profile = $request->user()->businessProfile
             ?? new BusinessProfile([
                 'name'           => \App\Models\Store::whereKey($request->user()->currentStoreId())->value('name'),
@@ -26,6 +27,7 @@ class BusinessProfileController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
+        abort_if($request->user()->isStaff(), 403);
         $request->merge(['gstin' => strtoupper(trim((string) $request->input('gstin')))]);
         $data = $request->validate([
             'name'           => ['required', 'string', 'max:255'],

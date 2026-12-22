@@ -471,3 +471,28 @@ a.pager-item:hover { background: var(--c-soft); }
 .lp-ico { background: var(--c-soft); color: var(--c-primary); }
 .lp-step::before { background: linear-gradient(135deg, var(--c-primary), var(--c-violet)); }
 .lp-card { border-radius: 14px; box-shadow: var(--shadow); }
+
+/* ---- TrackBill wordmark ---- */
+.wordmark {
+    display: inline-block; white-space: nowrap; line-height: 1;
+    font-family: 'Inter Variable', Inter, Poppins, system-ui, sans-serif;
+    font-weight: 800; letter-spacing: -0.035em;
+}
+
+/* dark background */
+.wordmark--dark { color: #ffffff; filter: drop-shadow(0 0 12px rgba(113, 59, 255, .55)); }
+.wordmark--dark .wm-bill {
+    padding-right: .02em;
+    background: linear-gradient(90deg, #713bff 0%, #b27cff 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+}
+
+/* light background */
+.wordmark--light { color: #0b1033; }
+.wordmark--light .wm-bill { color: #713bff; }
+
+/* alag alag jagah ka size */
+.sidebar-brand .wordmark { font-size: 22px; }
+.auth-brand .wordmark { font-size: 32px; }
+.lp-brand .wordmark { font-size: 24px; }

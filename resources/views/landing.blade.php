@@ -22,7 +22,7 @@
 
 <header class="lp-nav">
     <div class="lp-wrap">
-        <a href="{{ url('/') }}" class="lp-brand">{{ config('app.name') }}</a>
+        <a href="{{ url('/') }}" class="lp-brand"><x-brand variant="light" /></a>
         <nav class="lp-links">
             <a href="#features" class="lp-link">Features</a>
             <a href="#start" class="lp-link">Kaise shuru kare</a>

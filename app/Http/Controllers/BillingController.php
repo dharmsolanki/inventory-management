@@ -81,7 +81,9 @@ class BillingController extends Controller
             $profile = $user->businessProfile()->first();
             if (! $profile) {
                 throw ValidationException::withMessages([
-                    'items' => 'Bill banane se pehle Business Profile bharo.',
+                    'items' => $user->isStaff()
+                        ? 'Is store ka Business Profile abhi nahi bhara. Apne owner se bharwao.'
+                        : 'Bill banane se pehle Business Profile bharo.',
                 ]);
             }
 

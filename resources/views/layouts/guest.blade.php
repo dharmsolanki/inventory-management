@@ -10,7 +10,7 @@
 <body>
     <div class="auth-wrap">
         <div class="auth-box">
-            <div class="auth-brand">{{ config('app.name', 'Inventory') }}</div>
+            <div class="auth-brand"><x-brand variant="light" /></div>
             <div class="card">
                 <div class="card-body">
                     {{ $slot }}

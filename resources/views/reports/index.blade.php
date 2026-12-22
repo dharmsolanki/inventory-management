@@ -133,6 +133,7 @@
                         <th class="num">Bills</th>
                         <th class="num">Sale (bill total)</th>
                         <th class="num">Purchase</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -143,10 +144,14 @@
                             <td class="num">{{ $d['sale'] > 0 ? '₹' . number_format($d['sale'], 2) : '-' }}</td>
                             <td class="num">{{ $d['purchase'] > 0 ? '₹' . number_format($d['purchase'], 2) : '-' }}
                             </td>
+                            <td style="text-align:right;">
+                                <a href="{{ route('day-bill.show', ['date' => $d['date']->toDateString()]) }}"
+                                    target="_blank" class="btn btn-light btn-sm">Din ka bill</a>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" style="text-align:center;color:var(--c-muted);padding:28px;">
+                            <td colspan="5" style="text-align:center;color:var(--c-muted);padding:28px;">
                                 Is date range me koi entry nahi hai.
                             </td>
                         </tr>
