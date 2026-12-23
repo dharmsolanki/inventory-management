@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Store;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,8 +15,6 @@ use Illuminate\View\View;
 
 class StoreController extends Controller
 {
-    public const MAX_STORES = 10;
-
     public function index(Request $request): View
     {
         $this->ownerOnly($request);
@@ -33,9 +32,10 @@ class StoreController extends Controller
             ->get();
 
         return view('stores.index', [
-            'stores'    => $stores,
-            'currentId' => $request->user()->currentStoreId(),
-            'max'       => self::MAX_STORES,
+            'stores'     => $stores,
+            'currentId'  => $request->user()->currentStoreId(),
+            'max'        => $request->user()->maxStores(),
+            'allowedIds' => $request->user()->allowedStoreIds(),
         ]);
     }
 
@@ -53,13 +53,16 @@ class StoreController extends Controller
             'name.max'      => 'Store ka naam 150 characters se chhota rakho.',
         ]);
 
-        if ($user->stores()->count() >= self::MAX_STORES) {
-            throw ValidationException::withMessages([
-                'name' => 'Ek account me max ' . self::MAX_STORES . ' stores ban sakte hain.',
-            ]);
-        }
-
         $store = DB::transaction(function () use ($user, $data) {
+            // double submit se limit paar na ho
+            User::whereKey($user->id)->lockForUpdate()->first();
+
+            if ($user->stores()->count() >= $user->maxStores()) {
+                throw ValidationException::withMessages([
+                    'name' => 'Aapke ' . $user->planName() . ' plan me max ' . $user->maxStores() . ' store ban sakte hain.',
+                ]);
+            }
+
             $store = Store::create(['user_id' => $user->id, 'name' => $data['name']]);
 
             if (! empty($data['copy_from'])) {
@@ -88,6 +91,8 @@ class StoreController extends Controller
         $data = $request->validate(['store_id' => ['required', 'integer']]);
 
         $store = Store::where('user_id', $request->user()->id)->findOrFail($data['store_id']);
+
+        abort_unless(in_array($store->id, $request->user()->allowedStoreIds()), 403);
 
         session(['current_store_id' => $store->id]);
 

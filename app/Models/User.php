@@ -48,9 +48,8 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
-            'is_admin'  => 'boolean',
+            'is_admin' => 'boolean',
             'valid_till' => 'date',
-            'stores_until' => 'date',
         ];
     }
 
@@ -80,13 +79,20 @@ class User extends Authenticatable
             $ids = Store::where('user_id', $this->id)->orderBy('id')->pluck('id');
 
             if ($ids->isEmpty()) {
-                $ids = collect([Store::create(['user_id' => $this->id, 'name' => $this->name])->id]);
+                $ids = collect([
+                    Store::create([
+                        'user_id' => $this->id,
+                        'name' => $this->name,
+                    ])->id
+                ]);
             }
+            $ids = $ids->take($this->maxStores())->values();
 
             $picked = (app()->runningInConsole() || ! $this->hasStoreFeature())
                 ? 0
                 : (int) session('current_store_id', 0);
-            $id     = (int) ($ids->contains($picked) ? $picked : $ids->first());
+
+            $id = (int) ($ids->contains($picked) ? $picked : $ids->first());
         }
 
         $this->storeIdCache = $id;
@@ -175,7 +181,6 @@ class User extends Authenticatable
         return $this->hasMany(Purchase::class);
     }
 
-    protected ?bool $storeFeatureCache = null;
     protected ?User $ownerCache = null;
     protected bool $ownerLoaded = false;
 
@@ -187,42 +192,115 @@ class User extends Authenticatable
         }
 
         if (! $this->ownerLoaded) {
-            $this->ownerCache  = self::find($this->owner_id);
+            $this->ownerCache = self::find($this->owner_id);
             $this->ownerLoaded = true;
         }
 
         return $this->ownerCache;
     }
 
-    // multi-store (premium) chalu hai? staff ke liye owner ka dekhta hai
-    public function hasStoreFeature(): bool
+    protected ?array $limitsCache = null;
+
+    public function planKey(): string
     {
-        if ($this->storeFeatureCache !== null) {
-            return $this->storeFeatureCache;
+        $owner = $this->accountOwner();
+
+        return ($owner && array_key_exists($owner->plan, config('plans'))) ? $owner->plan : 'basic';
+    }
+
+    public function planName(): string
+    {
+        return config('plans.' . $this->planKey() . '.name');
+    }
+
+    // kitne store aur staff ban sakte hain (admin account par khula)
+    public function limits(): array
+    {
+        if ($this->limitsCache !== null) {
+            return $this->limitsCache;
         }
 
         $owner = $this->accountOwner();
 
-        $on = $owner
-            && ($owner->is_admin || ($owner->stores_until && $owner->stores_until->gte(now()->startOfDay())));
+        if ($owner && $owner->is_admin) {
+            return $this->limitsCache = ['stores' => 10, 'staff' => 20];
+        }
 
-        return $this->storeFeatureCache = (bool) $on;
+        $p = config('plans.' . $this->planKey());
+
+        return $this->limitsCache = [
+            'stores' => (int) $p['stores'],
+            'staff' => (int) $p['staff'],
+        ];
     }
 
-    // app chala sakta hai? staff ke liye: khud active + owner active + owner ka premium chalu
+    public function maxStores(): int
+    {
+        return $this->limits()['stores'];
+    }
+
+    public function maxStaff(): int
+    {
+        return $this->limits()['staff'];
+    }
+
+    // multi-store (Plus) chalu hai?
+    public function hasStoreFeature(): bool
+    {
+        return $this->maxStores() > 1;
+    }
+
+    // active tha par date nikal gayi
+    public function isExpired(): bool
+    {
+        return $this->is_active && $this->valid_till && $this->valid_till->lt(now()->startOfDay());
+    }
+
+    // valid_till khali = bina expiry
+    private function planRunning(): bool
+    {
+        return $this->is_active
+            && (! $this->valid_till || $this->valid_till->gte(now()->startOfDay()));
+    }
+
+    // app chala sakta hai? staff ke liye: khud active + owner ka plan chalu + plan ki limit ke andar
     public function hasAccess(): bool
     {
+        if (! $this->owner_id) {
+            return $this->planRunning();
+        }
+
         if (! $this->is_active) {
             return false;
         }
 
-        if (! $this->owner_id) {
-            return true;
-        }
-
         $owner = $this->accountOwner();
 
-        return $owner && $owner->is_active && $this->hasStoreFeature();
+        if (! $owner || ! $owner->planRunning()) {
+            return false;
+        }
+
+        return in_array($this->store_id, $owner->allowedStoreIds())
+            && in_array($this->id, $owner->allowedStaffIds());
+    }
+
+    public function allowedStoreIds(): array
+    {
+        return Store::where('user_id', $this->id)
+            ->orderBy('id')
+            ->limit($this->maxStores())
+            ->pluck('id')
+            ->all();
+    }
+
+    public function allowedStaffIds(): array
+    {
+        return self::where('owner_id', $this->id)
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->limit($this->maxStaff())
+            ->pluck('id')
+            ->all();
     }
 
     protected ?string $storeNameCache = null;

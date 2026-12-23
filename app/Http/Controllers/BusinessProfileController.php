@@ -66,12 +66,8 @@ class BusinessProfileController extends Controller
         $profile = $request->user()->businessProfile;
 
         if ($request->hasFile('logo')) {
-            if ($profile?->logo_path) {
-                Storage::disk('public')->delete($profile->logo_path);
-            }
             $data['logo_path'] = $request->file('logo')->store('logos', 'public');
-        } elseif ($request->boolean('remove_logo') && $profile?->logo_path) {
-            Storage::disk('public')->delete($profile->logo_path);
+        } elseif ($request->boolean('remove_logo')) {
             $data['logo_path'] = null;
         }
 

@@ -5,6 +5,35 @@
         @endif
     </x-slot>
 
+    @php
+        $me = Auth::user();
+        $owner = $me->accountOwner();
+        $till = $owner->valid_till;
+        $daysLeft = $till ? (int) now()->startOfDay()->diffInDays($till) : null;
+    @endphp
+
+    <div class="card card-body"
+        style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;">
+        <div>
+            <div class="stat-label">Active plan</div>
+            <div class="stat-value">{{ $owner->is_admin ? 'Admin' : $me->planName() }}</div>
+            <div style="color:var(--c-muted);font-size:12px;">
+                {{ $me->maxStores() }} store · {{ $me->maxStaff() }} staff login
+            </div>
+        </div>
+        <div style="text-align:right;">
+            <div class="stat-label">Expiry</div>
+            @if ($till)
+                <div><strong>{{ $till->format('d M Y') }}</strong></div>
+                <span class="badge {{ $daysLeft <= 7 ? 'badge-warn' : 'badge-success' }}">
+                    {{ $daysLeft === 0 ? 'Aaj last din' : $daysLeft . ' din baaki' }}
+                </span>
+            @else
+                <div><strong>Koi expiry nahi</strong></div>
+            @endif
+        </div>
+    </div>
+
     <div class="stats">
         <div class="card card-body">
             <div class="stat-label">Products</div>
@@ -22,7 +51,8 @@
         </div>
         <div class="card card-body">
             <div class="stat-label">Low Stock</div>
-            <div class="stat-value" style="{{ $lowStockCount > 0 ? 'color:var(--c-warn);' : '' }}">{{ $lowStockCount }}
+            <div class="stat-value" style="{{ $lowStockCount > 0 ? 'color:var(--c-warn);' : '' }}">
+                {{ $lowStockCount }}
             </div>
         </div>
     </div>
@@ -51,8 +81,11 @@
                                     </span>
                                 </td>
                                 <td style="text-align:right;">
-                                    <a href="{{ route('products.stock.create', $p) }}" class="btn btn-light btn-sm">+
-                                        Stock</a>
+                                    @if (!Auth::user()->isStaff())
+                                        <a href="{{ route('products.stock.create', $p) }}"
+                                            class="btn btn-light btn-sm">+
+                                            Stock</a>
+                                    @endif
                                 </td>
                             </tr>
                         @empty

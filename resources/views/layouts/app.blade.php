@@ -99,6 +99,7 @@
                     <span>Invoices</span>
                 </a>
 
+                @if (! Auth::user()->isStaff())
                 <a href="{{ route('purchases.index') }}"
                     class="nav-link {{ request()->routeIs('purchases.*') ? 'active' : '' }}">
                     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
@@ -108,7 +109,9 @@
                     </svg>
                     <span>Purchases</span>
                 </a>
+                @endif
 
+                @if (! Auth::user()->isStaff())
                 <a href="{{ route('reports.index') }}"
                     class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
                     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
@@ -118,6 +121,7 @@
                     </svg>
                     <span>Reports</span>
                 </a>
+                @endif
 
                 <a href="{{ route('barcodes.index') }}"
                     class="nav-link {{ request()->routeIs('barcodes.*') ? 'active' : '' }}">
@@ -150,9 +154,6 @@
                             <line x1="23" y1="11" x2="17" y2="11" />
                         </svg>
                         <span>Staff</span>
-                        @if (!Auth::user()->hasStoreFeature())
-                            <span class="badge badge-warn" style="margin-left:auto;">Premium</span>
-                        @endif
                     </a>
                 @endif
 
@@ -186,6 +187,7 @@
                                 ? collect()
                                 : $authUser
                                     ->stores()
+                                    ->whereKey($authUser->allowedStoreIds())
                                     ->orderBy('id')
                                     ->get(['id', 'name']);
                         $curName =

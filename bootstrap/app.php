@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'active' => \App\Http\Middleware\EnsureAccountActive::class,
             'admin'  => \App\Http\Middleware\EnsureAdmin::class,
+            'owner'  => \App\Http\Middleware\EnsureOwner::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

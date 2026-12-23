@@ -7,7 +7,8 @@
 
     <div class="page-head">
         <form method="GET" action="{{ route('customers.index') }}" style="display:flex;gap:8px;flex:1;max-width:420px;">
-            <input class="input" type="text" name="q" value="{{ $q }}" placeholder="Search name or phone">
+            <input class="input" type="text" name="q" value="{{ $q }}"
+                placeholder="Search name or phone">
             <button type="submit" class="btn btn-light">Search</button>
             @if ($q !== '')
                 <a href="{{ route('customers.index') }}" class="btn btn-light">Clear</a>
@@ -29,29 +30,32 @@
                     </tr>
                 </thead>
                 <tbody>
-                @forelse ($customers as $c)
-                    <tr>
-                        <td>{{ $c->name }}</td>
-                        <td>{{ $c->phone ?? '-' }}</td>
-                        <td>{{ $c->city ?? '-' }}</td>
-                        <td>{{ $c->state ?? '-' }}</td>
-                        <td style="white-space:nowrap;text-align:right;">
-                            <a href="{{ route('customers.edit', $c) }}" class="btn btn-light btn-sm">Edit</a>
-                            <form method="POST" action="{{ route('customers.destroy', $c) }}" style="display:inline;"
-                                  onsubmit="return confirm('Delete {{ addslashes($c->name) }}?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="5" style="text-align:center;color:var(--c-muted);padding:28px;">
-                            {{ $q !== '' ? 'Koi customer nahi mila.' : 'Abhi koi customer nahi hai.' }}
-                        </td>
-                    </tr>
-                @endforelse
+                    @forelse ($customers as $c)
+                        <tr>
+                            <td>{{ $c->name }}</td>
+                            <td>{{ $c->phone ?? '-' }}</td>
+                            <td>{{ $c->city ?? '-' }}</td>
+                            <td>{{ $c->state ?? '-' }}</td>
+                            <td style="white-space:nowrap;text-align:right;">
+                                <a href="{{ route('customers.edit', $c) }}" class="btn btn-light btn-sm">Edit</a>
+                                @if (!Auth::user()->isStaff())
+                                    <form method="POST" action="{{ route('customers.destroy', $c) }}"
+                                        style="display:inline;"
+                                        onsubmit="return confirm('Delete {{ addslashes($c->name) }}?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" style="text-align:center;color:var(--c-muted);padding:28px;">
+                                {{ $q !== '' ? 'Koi customer nahi mila.' : 'Abhi koi customer nahi hai.' }}
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

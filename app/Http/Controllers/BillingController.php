@@ -298,6 +298,7 @@ class BillingController extends Controller
                 'round_off'            => $money($roundOff),
                 'total'                => $money($total),
                 'payment_method'       => $data['payment_method'],
+                'business_snapshot'    => $profile->only(Invoice::SNAPSHOT_FIELDS),
             ]);
 
             foreach ($lines as $l) {

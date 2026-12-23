@@ -6,18 +6,11 @@
     @endif
 
     <div class="stats">
-        <div class="card card-body">
-            <div class="stat-label">Total users</div>
-            <div class="stat-value">{{ $stats['total'] }}</div>
-        </div>
-        <div class="card card-body">
-            <div class="stat-label">Active</div>
-            <div class="stat-value" style="color:var(--c-success);">{{ $stats['active'] }}</div>
-        </div>
-        <div class="card card-body">
-            <div class="stat-label">Pending activation</div>
-            <div class="stat-value" style="{{ $stats['pending'] > 0 ? 'color:var(--c-warn);' : '' }}">{{ $stats['pending'] }}</div>
-        </div>
+        <div class="card card-body"><div class="stat-label">Total users</div><div class="stat-value">{{ $stats['total'] }}</div></div>
+        <div class="card card-body"><div class="stat-label">Active</div><div class="stat-value" style="color:var(--c-success);">{{ $stats['active'] }}</div></div>
+        <div class="card card-body"><div class="stat-label">Pending</div><div class="stat-value" style="{{ $stats['pending'] > 0 ? 'color:var(--c-warn);' : '' }}">{{ $stats['pending'] }}</div></div>
+        <div class="card card-body"><div class="stat-label">Expired</div><div class="stat-value" style="{{ $stats['expired'] > 0 ? 'color:var(--c-danger);' : '' }}">{{ $stats['expired'] }}</div></div>
+        <div class="card card-body"><div class="stat-label">7 din me expire</div><div class="stat-value">{{ $stats['expiring'] }}</div></div>
     </div>
 
     <div class="page-head">
@@ -29,6 +22,7 @@
                 <option value="all" {{ $status === 'all' ? 'selected' : '' }}>Sab</option>
                 <option value="active" {{ $status === 'active' ? 'selected' : '' }}>Active</option>
                 <option value="pending" {{ $status === 'pending' ? 'selected' : '' }}>Pending</option>
+                <option value="expired" {{ $status === 'expired' ? 'selected' : '' }}>Expired</option>
             </select>
             <button type="submit" class="btn btn-light">Search</button>
             @if ($q !== '' || $status !== 'all')
@@ -44,7 +38,8 @@
                     <tr>
                         <th>User</th>
                         <th>Status</th>
-                        <th class="num">Products</th>
+                        <th>Plan</th>
+                        <th>Valid till</th>
                         <th class="num">Bills</th>
                         <th class="num">Sale</th>
                         <th>Last bill</th>
@@ -53,6 +48,10 @@
                 </thead>
                 <tbody>
                 @forelse ($users as $u)
+                    @php
+                        $has     = $u->hasAccess();
+                        $expired = $u->isExpired();
+                    @endphp
                     <tr>
                         <td>
                             <div>{{ $u->name }}</div>
@@ -62,11 +61,12 @@
                             @endif
                         </td>
                         <td>
-                            <span class="badge {{ $u->is_active ? 'badge-success' : 'badge-warn' }}">
-                                {{ $u->is_active ? 'Active' : 'Pending' }}
+                            <span class="badge {{ $has ? 'badge-success' : ($expired ? 'badge-danger' : 'badge-warn') }}">
+                                {{ $has ? 'Active' : ($expired ? 'Expired' : 'Pending') }}
                             </span>
                         </td>
-                        <td class="num">{{ $u->products_count }}</td>
+                        <td>{{ $u->planName() }}</td>
+                        <td>{{ $u->valid_till ? $u->valid_till->format('d M Y') : ($u->is_active ? 'No expiry' : '-') }}</td>
                         <td class="num">{{ $u->bills_count }}</td>
                         <td class="num">₹{{ number_format((float) ($u->sales_total ?? 0), 2) }}</td>
                         <td>{{ $u->last_bill_at ? \Carbon\Carbon::parse($u->last_bill_at)->format('d M Y') : '-' }}</td>
@@ -76,9 +76,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" style="text-align:center;color:var(--c-muted);padding:28px;">
-                            Koi user nahi mila.
-                        </td>
+                        <td colspan="8" style="text-align:center;color:var(--c-muted);padding:28px;">Koi user nahi mila.</td>
                     </tr>
                 @endforelse
                 </tbody>

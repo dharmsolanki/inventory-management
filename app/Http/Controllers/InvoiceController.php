@@ -37,7 +37,7 @@ class InvoiceController extends Controller
 
         return view('invoices.show', [
             'invoice' => $invoice,
-            'profile' => $request->user()->businessProfile,
+            'profile' => $invoice->printProfile() ?? $request->user()->businessProfile,
             'format'  => $request->query('format') === 'thermal' ? 'thermal' : 'a4',
         ]);
     }

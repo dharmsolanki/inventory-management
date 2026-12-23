@@ -31,11 +31,13 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
 
 Route::middleware('auth')->get('/account/pending', function (Request $request) {
-    if ($request->user()->hasAccess()) {
+    $user = $request->user();
+
+    if ($user->hasAccess()) {
         return redirect()->route('dashboard');
     }
 
-    return view('account.pending');
+    return view('account.pending', ['expired' => $user->isExpired()]);
 })->name('account.pending');
 
 Route::middleware(['auth', 'verified', 'active', 'admin'])
@@ -47,24 +49,18 @@ Route::middleware(['auth', 'verified', 'active', 'admin'])
         Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
         Route::post('/users/{user}/activate', [AdminUserController::class, 'activate'])->name('users.activate');
         Route::post('/users/{user}/deactivate', [AdminUserController::class, 'deactivate'])->name('users.deactivate');
-        Route::post('/users/{user}/stores/enable', [AdminUserController::class, 'enableStores'])->name('users.stores.enable');
-        Route::post('/users/{user}/stores/disable', [AdminUserController::class, 'disableStores'])->name('users.stores.disable');
     });
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    
 });
 
 Route::middleware(['auth', 'verified', 'active'])->group(function () {
-    Route::resource('products', ProductController::class)->except(['show']);
-
-    Route::get('/products/{product}/stock', [StockController::class, 'create'])->name('products.stock.create');
-    Route::post('/products/{product}/stock', [StockController::class, 'store'])->name('products.stock.store');
-    Route::post('/products/{product}/stock/adjust', [StockController::class, 'adjust'])->name('products.stock.adjust');
-
-    Route::resource('customers', CustomerController::class)->except(['show']);
+    // owner + staff
+    Route::resource('products', ProductController::class)->only(['index']);
+    Route::resource('customers', CustomerController::class)->except(['show', 'destroy']);
 
     Route::get('/stores', [StoreController::class, 'index'])->name('stores.index');
     Route::post('/stores', [StoreController::class, 'store'])->name('stores.store');
@@ -85,14 +81,26 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
     Route::post('/billing', [BillingController::class, 'store'])->name('billing.store');
     Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
-    Route::post('/invoices/{invoice}/cancel', [InvoiceController::class, 'cancel'])->name('invoices.cancel');
-
-    Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
-    Route::get('/purchases/create', [PurchaseController::class, 'create'])->name('purchases.create');
-    Route::post('/purchases', [PurchaseController::class, 'store'])->name('purchases.store');
-    Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])->name('purchases.show');
-    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/day-bill', [DayBillController::class, 'show'])->name('day-bill.show');
+
+    // sirf owner
+    Route::middleware('owner')->group(function () {
+        Route::resource('products', ProductController::class)->except(['index', 'show']);
+        Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->name('customers.destroy');
+
+        Route::get('/products/{product}/stock', [StockController::class, 'create'])->name('products.stock.create');
+        Route::post('/products/{product}/stock', [StockController::class, 'store'])->name('products.stock.store');
+        Route::post('/products/{product}/stock/adjust', [StockController::class, 'adjust'])->name('products.stock.adjust');
+
+        Route::post('/invoices/{invoice}/cancel', [InvoiceController::class, 'cancel'])->name('invoices.cancel');
+
+        Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
+        Route::get('/purchases/create', [PurchaseController::class, 'create'])->name('purchases.create');
+        Route::post('/purchases', [PurchaseController::class, 'store'])->name('purchases.store');
+        Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])->name('purchases.show');
+
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    });
 });
 
 require __DIR__ . '/auth.php';

@@ -12,6 +12,15 @@ class Invoice extends Model
     use BelongsToStore;
     public const PAYMENT_METHODS = ['cash', 'upi', 'card'];
 
+    public const SNAPSHOT_FIELDS = ['name', 'phone', 'email', 'address', 'city', 'state', 'pincode', 'gstin', 'logo_path', 'invoice_footer'];
+
+    public function printProfile(): ?BusinessProfile
+    {
+        return $this->business_snapshot
+            ? (new BusinessProfile())->forceFill($this->business_snapshot)
+            : null;
+    }
+
     protected $fillable = [
         'user_id',
         'customer_id',
@@ -42,6 +51,7 @@ class Invoice extends Model
         'cancel_reason',
         'store_id',
         'created_by',
+        'business_snapshot',
     ];
 
     protected $casts = [
@@ -59,6 +69,7 @@ class Invoice extends Model
         'cancelled_at'   => 'datetime',
         'bill_discount_value'  => 'decimal:2',
         'bill_discount_amount' => 'decimal:2',
+        'business_snapshot' => 'array',
     ];
 
     public function user(): BelongsTo
