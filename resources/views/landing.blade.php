@@ -273,7 +273,7 @@
     </section>
 
     <footer class="lp-foot">
-        <div class="lp-wrap">&copy; {{ date('Y') }} {{ config('app.name') }}</div>
+        <div class="lp-wrap">&copy; {{ date('Y') }} {{ config('app.name') }} - by Dravyam Digital</div>
     </footer>
 
 </body>

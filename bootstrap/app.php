@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin'  => \App\Http\Middleware\EnsureAdmin::class,
             'owner'  => \App\Http\Middleware\EnsureOwner::class,
         ]);
+
+        $middleware->validateCsrfTokens(except: ['webhook/razorpay']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

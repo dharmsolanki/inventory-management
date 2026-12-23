@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\DayBillController;
+use App\Http\Controllers\PlanController;
 
 Route::get('/', function () {
     if (auth()->check()) {
@@ -54,7 +55,6 @@ Route::middleware(['auth', 'verified', 'active', 'admin'])
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    
 });
 
 Route::middleware(['auth', 'verified', 'active'])->group(function () {
@@ -102,5 +102,14 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     });
 });
+
+// 'active' middleware nahi: expired user ko bhi pay karna hai
+Route::middleware('auth')->group(function () {
+    Route::get('/plan', [PlanController::class, 'index'])->name('plan.index');
+    Route::post('/plan/order', [PlanController::class, 'order'])->name('plan.order');
+    Route::post('/plan/verify', [PlanController::class, 'verify'])->name('plan.verify');
+});
+
+Route::post('/webhook/razorpay', [PlanController::class, 'webhook']);
 
 require __DIR__ . '/auth.php';

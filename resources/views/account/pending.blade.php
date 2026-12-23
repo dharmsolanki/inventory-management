@@ -26,7 +26,7 @@
         </p>
     @endif
 
-    @if (! Auth::user()->isStaff() && (config('support.phone') || config('support.email')))
+    @if (!Auth::user()->isStaff() && (config('support.phone') || config('support.email')))
         <div class="alert" style="background:#f8fafc;border-color:var(--c-border);">
             @if (config('support.phone'))
                 <div>Phone / WhatsApp: <strong>{{ config('support.phone') }}</strong></div>
@@ -38,6 +38,9 @@
     @endif
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        @if (!Auth::user()->isStaff() && !Auth::user()->is_admin)
+            <a href="{{ route('plan.index') }}" class="btn">Plan lo / renew karo</a>
+        @endif
         <a href="{{ route('account.pending') }}" class="btn">Dobara check karo</a>
         <form method="POST" action="{{ route('logout') }}" style="margin:0;">
             @csrf

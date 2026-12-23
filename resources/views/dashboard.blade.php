@@ -31,6 +31,10 @@
             @else
                 <div><strong>Koi expiry nahi</strong></div>
             @endif
+
+            @if (!Auth::user()->isStaff() && !Auth::user()->is_admin)
+                <a href="{{ route('plan.index') }}" class="btn">Plan lo / renew karo</a>
+            @endif
         </div>
     </div>
 
