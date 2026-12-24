@@ -7,8 +7,10 @@
             <div style="margin:4px 0 10px;color:var(--c-muted);">
                 {{ $plan['stores'] }} store · {{ $plan['staff'] }} staff login
             </div>
-            <button type="button" class="btn" onclick="pay('{{ $key }}', 'month')">₹{{ $plan['month'] }} / mahina</button>
-            <button type="button" class="btn btn-light" onclick="pay('{{ $key }}', 'year')">₹{{ $plan['year'] }} / saal</button>
+            <button type="button" class="btn" onclick="pay('{{ $key }}', 'month')">₹{{ $plan['month'] }} /
+                mahina</button>
+            <button type="button" class="btn btn-light" onclick="pay('{{ $key }}', 'year')">₹{{ $plan['year'] }}
+                / saal</button>
         </div>
     @endforeach
 
@@ -33,7 +35,10 @@
 
         async function pay(plan, period) {
             try {
-                const order = await post('{{ route('plan.order') }}', { plan, period });
+                const order = await post('{{ route('plan.order') }}', {
+                    plan,
+                    period
+                });
 
                 new Razorpay({
                     key: order.key,
@@ -41,15 +46,19 @@
                     amount: order.amount,
                     currency: 'INR',
                     name: 'TrackBill',
-                    prefill: { name: order.name, email: order.email },
-                    handler: async function (response) {
+                    prefill: {
+                        name: order.name,
+                        email: order.email
+                    },
+                    handler: async function(response) {
                         try {
                             const result = await post('{{ route('plan.verify') }}', response);
                             alert(result.message);
-                            window.location = '{{ route('dashboard') }}';
                         } catch (e) {
-                            alert(e.message);
+                            console.error(e);
+                            alert('Payment mili hai, par confirm nahi ho payi: ' + e.message);
                         }
+                        window.location.replace('{{ route('dashboard') }}');
                     },
                 }).open();
             } catch (e) {

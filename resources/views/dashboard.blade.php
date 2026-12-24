@@ -15,8 +15,12 @@
     <div class="card card-body"
         style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;">
         <div>
-            <div class="stat-label">Active plan</div>
-            <div class="stat-value">{{ $owner->is_admin ? 'Admin' : $me->planName() }}</div>
+            <div class="stat-label">{{ $owner->is_trial ? 'Free trial' : 'Active plan' }}</div>
+            <div class="stat-value">
+                {{ $owner->is_admin ? 'Admin' : ($owner->is_trial ? '7 din free trial' : $me->planName()) }}</div>
+            @if ($owner->is_trial && $daysLeft <= 3)
+                <div style="color:var(--c-muted);">Trial jaldi khatam hoga. Plan chun lo, bache din bhi judenge.</div>
+            @endif
             <div style="color:var(--c-muted);font-size:12px;">
                 {{ $me->maxStores() }} store · {{ $me->maxStaff() }} staff login
             </div>

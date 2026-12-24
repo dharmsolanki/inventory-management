@@ -32,7 +32,7 @@ class PlanController extends Controller
 
         $plan = config('plans.' . $data['plan']);
 
-        if ($this->isRunning($user) && $plan['year'] < config('plans.' . $user->planKey() . '.year')) {
+        if ($this->isRunning($user) && ! $user->is_trial && $plan['year'] < config('plans.' . $user->planKey() . '.year')) {
             return response()->json(['message' => 'Plan khatam hone ke baad hi chhota plan le sakte ho.'], 422);
         }
 
@@ -132,7 +132,7 @@ class PlanController extends Controller
             $base = now()->startOfDay();
 
             if ($this->isRunning($user)) {
-                if ($user->planKey() === $payment->plan) {
+                if ($user->is_trial || $user->planKey() === $payment->plan) {
                     $base = $user->valid_till->copy();
                 } else {
                     $left = (int) $base->diffInDays($user->valid_till);
@@ -148,6 +148,7 @@ class PlanController extends Controller
             // naya (pending) account chalu ho, admin ka band kiya hua band rahe
             $user->is_active  = $user->is_active || $user->valid_till === null;
             $user->plan       = $payment->plan;
+            $user->is_trial   = false;
             $user->valid_till = $till;
             $user->save();
 

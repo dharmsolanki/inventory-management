@@ -17,11 +17,11 @@ class UserController extends Controller
         $status = (string) $request->query('status', 'all');
         $today  = now()->toDateString();
 
-        $running = fn ($query) => $query->where('is_active', true)->where(function ($w) use ($today) {
+        $running = fn($query) => $query->where('is_active', true)->where(function ($w) use ($today) {
             $w->whereNull('valid_till')->orWhere('valid_till', '>=', $today);
         });
 
-        $expiredScope = fn ($query) => $query->where('is_active', true)
+        $expiredScope = fn($query) => $query->where('is_active', true)
             ->whereNotNull('valid_till')
             ->where('valid_till', '<', $today);
 
@@ -30,27 +30,27 @@ class UserController extends Controller
             ->whereNull('owner_id')
             ->with('stores.businessProfile')
             ->withCount('ownedProducts as products_count')
-            ->withCount(['ownedInvoices as bills_count' => fn ($query) => $query->where('status', 'active')])
-            ->withSum(['ownedInvoices as sales_total' => fn ($query) => $query->where('status', 'active')], 'total')
+            ->withCount(['ownedInvoices as bills_count' => fn($query) => $query->where('status', 'active')])
+            ->withSum(['ownedInvoices as sales_total' => fn($query) => $query->where('status', 'active')], 'total')
             ->withMax('ownedInvoices as last_bill_at', 'created_at')
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
                     $w->where('name', 'like', "%{$q}%")
-                      ->orWhere('email', 'like', "%{$q}%")
-                      ->orWhereHas('stores', function ($s) use ($q) {
-                          $s->where('name', 'like', "%{$q}%")
-                            ->orWhereHas('businessProfile', fn ($b) => $b->where('phone', 'like', "%{$q}%"));
-                      });
+                        ->orWhere('email', 'like', "%{$q}%")
+                        ->orWhereHas('stores', function ($s) use ($q) {
+                            $s->where('name', 'like', "%{$q}%")
+                                ->orWhereHas('businessProfile', fn($b) => $b->where('phone', 'like', "%{$q}%"));
+                        });
                 });
             })
-            ->when($status === 'active', fn ($query) => $running($query))
-            ->when($status === 'pending', fn ($query) => $query->where('is_active', false))
-            ->when($status === 'expired', fn ($query) => $expiredScope($query))
+            ->when($status === 'active', fn($query) => $running($query))
+            ->when($status === 'pending', fn($query) => $query->where('is_active', false))
+            ->when($status === 'expired', fn($query) => $expiredScope($query))
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
 
-        $owners = fn () => User::where('is_admin', false)->whereNull('owner_id');
+        $owners = fn() => User::where('is_admin', false)->whereNull('owner_id');
 
         $stats = [
             'total'    => $owners()->count(),
@@ -72,9 +72,9 @@ class UserController extends Controller
                 'ownedProducts as products_count',
                 'ownedCustomers as customers_count',
                 'ownedPurchases as purchases_count',
-                'ownedInvoices as bills_count' => fn ($query) => $query->where('status', 'active'),
+                'ownedInvoices as bills_count' => fn($query) => $query->where('status', 'active'),
             ])
-            ->loadSum(['ownedInvoices as sales_total' => fn ($query) => $query->where('status', 'active')], 'total')
+            ->loadSum(['ownedInvoices as sales_total' => fn($query) => $query->where('status', 'active')], 'total')
             ->loadMax('ownedInvoices as last_bill_at', 'created_at');
 
         return view('admin.users.show', compact('user'));
@@ -108,6 +108,12 @@ class UserController extends Controller
             '3y'    => $base->copy()->addYearsNoOverflow(3),
             '5y'    => $base->copy()->addYearsNoOverflow(5),
         };
+
+        // chalte hue paid plan me extra 7 din dene se wo trial nahi banta
+        $paidRunning = $user->is_active && ! $user->is_trial
+            && (! $user->valid_till || $user->valid_till->gte(now()->startOfDay()));
+
+        $user->is_trial = $data['period'] === 'trial' && ! $paidRunning;
 
         $user->plan       = $data['plan'];
         $user->is_active  = true;
